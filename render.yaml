@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: krikbuzz-live-api
+    env: node
+    plan: starter
+    buildCommand: npm install && npm run prisma:generate && npm run build:server
+    startCommand: npm run prisma:deploy && npm run prisma:seed && npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: SIMULATOR_AUTO_START
+        value: "true"
+      - key: SIMULATOR_INTERVAL_MS
+        value: "3000"
+      - key: DEMO_MATCH_ID
+        value: demo
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
