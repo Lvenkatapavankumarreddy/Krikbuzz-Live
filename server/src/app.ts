@@ -71,6 +71,17 @@ export function createAppBundle(db: PrismaClient, options?: {
         timestamp: new Date().toISOString(),
       });
     },
+    // Protect free-tier Gemini daily quota for Chat Moderation & Ask AI:
+    // call live AI commentary when fans are connected and on key events (wicket, boundary, extra, or every 6th ball).
+    shouldUseAI: (job) => {
+      if (wsHub.getConnectedCount(job.matchId) === 0) return false;
+      return (
+        job.input.wicket ||
+        job.input.runs >= 4 ||
+        job.input.extraType !== null ||
+        job.seq % 6 === 0
+      );
+    },
   });
 
   const pipeline = new DeliveryPipeline(

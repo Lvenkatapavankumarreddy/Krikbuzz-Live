@@ -1,4 +1,4 @@
-import { generateBallCommentary, type CommentaryInput } from '../ai/commentary.js';
+import { buildFallbackCommentary, generateBallCommentary, type CommentaryInput } from '../ai/commentary.js';
 import { logger } from '../config/logger.js';
 
 export interface CommentaryJobPayload {
@@ -27,6 +27,8 @@ export interface CommentaryQueueDeps {
     commentary: string;
     source: 'AI' | 'FALLBACK';
   }) => void;
+  /** Optional predicate to preserve Gemini API quota when idle or on routine balls. */
+  shouldUseAI?: (job: CommentaryJobPayload) => boolean;
 }
 
 /**
@@ -37,6 +39,7 @@ export class AICommentaryQueue {
   private queue: CommentaryJobPayload[] = [];
   private active = 0;
   private readonly concurrency: number;
+  private quotaBackoffUntil = 0;
 
   constructor(
     private readonly deps: CommentaryQueueDeps,
@@ -70,7 +73,20 @@ export class AICommentaryQueue {
     const maxAttempts = 2;
     try {
       await this.deps.updateJobStatus(job.ballId, 'PROCESSING', 1, null);
-      const result = await generateBallCommentary(job.input, maxAttempts);
+
+      const useAI =
+        Date.now() >= this.quotaBackoffUntil &&
+        (this.deps.shouldUseAI ? this.deps.shouldUseAI(job) : true);
+
+      const result = useAI
+        ? await generateBallCommentary(job.input, maxAttempts)
+        : { text: buildFallbackCommentary(job.input), source: 'FALLBACK' as const };
+
+      if (useAI && result.source === 'FALLBACK') {
+        // Brief backoff on repeated AI fallback to protect chat moderation & Q&A quota
+        this.quotaBackoffUntil = Date.now() + 60_000;
+      }
+
       await this.deps.saveBallCommentary(job.ballId, result.text, result.source);
       await this.deps.updateJobStatus(job.ballId, 'COMPLETED', result.source === 'AI' ? 1 : maxAttempts, null);
       this.deps.broadcastCommentary({

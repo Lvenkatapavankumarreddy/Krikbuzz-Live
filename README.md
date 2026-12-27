@@ -220,8 +220,8 @@ npm run load-test
 - **Database:** Provision managed PostgreSQL (Neon, Supabase, Railway, or Render Postgres) and set `DATABASE_URL`.
 - **Backend (Render / Railway):** Use the included [`render.yaml`](render.yaml). Ensure persistent Node.js hosting (do **not** use scale-to-zero serverless hosting) so the simulator and WebSocket hub stay alive continuously. Run `npm run prisma:deploy && npm run prisma:seed && npm run start`.
 - **Frontend (Vercel):** Use the included [`vercel.json`](vercel.json) and configure `VITE_API_URL` (`https://your-api.onrender.com`) and `VITE_WS_URL` (`wss://your-api.onrender.com`).
-- **Live Demo URL:** `<Add deployed Vercel URL here>`
-- **API URL:** `<Add deployed Render/Railway URL here>`
+- **Live Demo URL:** https://krikbuzz-live-orcin-phi.vercel.app
+- **API URL:** https://krikbuzz-live-ehh8.onrender.com
 
 ## Screenshots
 _Add live match centre, scorecard, analytics, predictions, and mobile screenshots here after deployment._
