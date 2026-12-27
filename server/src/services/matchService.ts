@@ -521,9 +521,16 @@ export class MatchService {
         })
       : [];
 
+    const players = await this.db.player.findMany({
+      where: { team: { in: [match.team1, match.team2] } },
+      select: { id: true, name: true },
+    });
+    const playerNames = new Map(players.map((p) => [p.id, p.name]));
+
     const stats = calculateInningsStatsFromBalls(balls, {
       strikerId: currentInnings?.strikerId,
       nonStrikerId: currentInnings?.nonStrikerId,
+      playerNames,
     });
 
     const lastBall = balls[balls.length - 1];

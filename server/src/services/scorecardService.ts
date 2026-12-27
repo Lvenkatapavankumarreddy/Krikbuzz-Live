@@ -95,7 +95,7 @@ export function calculateInningsStatsFromBalls(
   const fallOfWickets: CalculatedInningsStats['fallOfWickets'] = [];
 
   for (const ball of sorted) {
-    // Ensure batter row exists
+    // Ensure batter row exists (and backfill real name if previously added as non-striker)
     let batter = batterMap.get(ball.batterId);
     if (!batter) {
       batterOrder += 1;
@@ -111,6 +111,8 @@ export function calculateInningsStatsFromBalls(
         order: batterOrder,
       };
       batterMap.set(ball.batterId, batter);
+    } else if (batter.name === 'Unknown Player' && ball.batter?.name) {
+      batter.name = ball.batter.name;
     }
 
     // Ensure non-striker row exists if present
